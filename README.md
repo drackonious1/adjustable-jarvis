@@ -111,7 +111,8 @@ src/offline.js        local reply engine (no key needed)
 src/gemini.js         browser-only Gemini REST client and friendly error mapping
 src/settings-ui.js    Adjust panel binding, presets, test buttons, autosave status
 src/sound.js          WebAudio chimes
-src/style.css         all HUD, responsive and dialog styling
+src/style.css         style entry; imports the five files in src/styles/
+src/styles/           base/background, panels/stage, console/reactor/telemetry, settings, responsive/motion
 ```
 
 The hologram, brain, background and reactor are drawn procedurally in the browser on canvas/SVG/CSS. There are no hot-linked images, fonts or scripts. Orbitron and Rajdhani fonts are bundled from `@fontsource`.
