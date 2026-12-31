@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang='en'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0, viewport-fit=cover' />
+    <meta name='theme-color' content='#030912' />
+    <meta
+      name='description'
+      content='An adjustable J.A.R.V.I.S holographic interface with a live face, voice chat, offline replies, and an optional browser-only Gemini link.'
+    />
+    <link rel='icon' type='image/svg+xml' href='/favicon.svg' />
+    <title>JARVIS // Holographic Interface</title>
+  </head>
+  <body data-state='idle' data-scanlines='on'>
+    <canvas id='bgCanvas' class='bg-canvas' aria-hidden='true'></canvas>
+    <div class='bg-vignette' aria-hidden='true'></div>
+    <div class='scanlines' aria-hidden='true'></div>
+
+    <div class='app' id='app'>
+      <header class='topbar'>
+        <div class='brand'>
+          <svg class='brand__mark' viewBox='0 0 64 64' aria-hidden='true'>
+            <path class='mark-hex' d='M32 4 56 18v28L32 60 8 46V18Z' />
+            <path class='mark-arc mark-arc--a' d='M32 12a20 20 0 0 1 17.3 10' />
+            <path class='mark-arc mark-arc--b' d='M32 52a20 20 0 0 1-17.3-10' />
+            <circle class='mark-ring' cx='32' cy='32' r='13' />
+            <circle class='mark-core' cx='32' cy='32' r='6.5' />
+            <path class='mark-tick' d='M32 7v5M32 52v5M5 32h6M53 32h6' />
+          </svg>
+          <div class='brand__text'>
+            <div class='brand__title-row'>
+              <h1 id='brandName'>JARVIS</h1>
+              <span class='brand__ver'>V1.6</span>
+            </div>
+            <p>Holographic Intelligence System</p>
+          </div>
+        </div>
+
+        <div class='topbar__status' aria-label='System status'>
+          <span class='status-dot' aria-hidden='true'></span>
+          <span>All systems nominal</span>
+        </div>
+
+        <div class='topbar__actions'>
+          <div class='topbar__clock' aria-hidden='true'>
+            <strong id='topbarTime'>--:--</strong>
+            <span id='topbarDate'>Loading date</span>
+          </div>
+          <button
+            class='btn btn--adjust'
+            id='openSettings'
+            type='button'
+            aria-haspopup='dialog'
+            aria-controls='settingsDialog'
+            aria-label='Adjust settings'
+          >
+            <svg viewBox='0 0 24 24' aria-hidden='true'>
+              <path d='M4 6h9M18 6h2M4 12h2M11 12h9M4 18h7M16 18h4' />
+              <circle cx='15.5' cy='6' r='2.2' />
+              <circle cx='8.5' cy='12' r='2.2' />
+              <circle cx='13.5' cy='18' r='2.2' />
+            </svg>
+            <span>Adjust</span>
+          </button>
+        </div>
+      </header>
+
+      <main class='hud' aria-label='Jarvis holographic interface'>
+        <div class='col col--left'>
+          <section class='panel neural-panel' aria-labelledby='neuralTitle'>
+            <header class='panel__head'>
+              <h2 id='neuralTitle'>Neural Network</h2>
+              <span class='live-tag'><i aria-hidden='true'></i>Live</span>
+            </header>
+
+            <div class='brain-wrap'>
+              <canvas
+                id='brainCanvas'
+                class='brain-canvas'
+                role='img'
+                aria-label='Animated neural network shaped like a brain'
+              ></canvas>
+              <div class='brain-scan' aria-hidden='true'></div>
+              <span class='brain-coord brain-coord--a' aria-hidden='true'>A-01</span>
+              <span class='brain-coord brain-coord--b' aria-hidden='true'>SYN // 7.42</span>
+            </div>
+
+            <div class='neural-metrics'>
+              <div class='metric-row'>
+                <span>Synaptic activity</span>
+                <strong><span id='synapseValue'>68</span>%</strong>
+              </div>
+              <div class='meter' role='presentation'><i id='synapseBar'></i></div>
+              <div class='mini-grid'>
+                <div><span>Nodes</span><strong>86.4B</strong></div>
+                <div><span>Layers</span><strong>07</strong></div>
+                <div><span>State</span><strong id='neuralMood'>Calm</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <section class='panel evolution-panel' aria-labelledby='evolutionTitle'>
+            <header class='panel__head'>
+              <h2 id='evolutionTitle'>AI Evolution</h2>
+              <span class='live-tag live-tag--quiet'>Index</span>
+            </header>
+
+            <div class='evo-summary'>
+              <div>
+                <span class='evo-kicker'>Evolution index</span>
+                <div class='evo-big'><strong>72</strong><span>%</span></div>
+              </div>
+              <div class='evo-next'>
+                <span class='version-chip'>V1.6</span>
+                <span>Next: V2.0</span>
+              </div>
+            </div>
+
+            <div class='evo-chart' aria-hidden='true'>
+              <svg viewBox='0 0 300 96' preserveAspectRatio='none'>
+                <defs>
+                  <linearGradient id='evoFill' x1='0' y1='0' x2='0' y2='1'>
+                    <stop offset='0' class='stop-face' stop-opacity='.42' />
+                    <stop offset='1' class='stop-accent' stop-opacity='0' />
+                  </linearGradient>
+                  <linearGradient id='evoStroke' x1='0' y1='0' x2='1' y2='0'>
+                    <stop offset='0' class='stop-accent' />
+                    <stop offset='1' class='stop-face' />
+                  </linearGradient>
+                </defs>
+                <g class='evo-grid'>
+                  <line x1='0' y1='20' x2='300' y2='20' />
+                  <line x1='0' y1='44' x2='300' y2='44' />
+                  <line x1='0' y1='68' x2='300' y2='68' />
+                  <line x1='0' y1='92' x2='300' y2='92' />
+                  <line x1='50' y1='0' x2='50' y2='92' />
+                  <line x1='100' y1='0' x2='100' y2='92' />
+                  <line x1='150' y1='0' x2='150' y2='92' />
+                  <line x1='200' y1='0' x2='200' y2='92' />
+                  <line x1='250' y1='0' x2='250' y2='92' />
+                </g>
+                <path
+                  class='evo-area'
+                  d='M0 82 C22 78 34 74 52 68 S84 60 104 56 S138 46 158 42 S194 34 212 26 S252 20 274 12 L274 96 L0 96 Z'
+                />
+                <path
+                  class='evo-line'
+                  d='M0 82 C22 78 34 74 52 68 S84 60 104 56 S138 46 158 42 S194 34 212 26 S252 20 274 12'
+                />
+                <circle class='evo-point-halo' cx='274' cy='12' r='7' />
+                <circle class='evo-point' cx='274' cy='12' r='3' />
+              </svg>
+            </div>
+
+            <div class='evo-stages' aria-hidden='true'>
+              <span>V1.0</span><span>V1.1</span><span>V1.2</span><span>V1.3</span><span>V1.4</span><span>V1.5</span><span class='is-current'>V1.6</span>
+            </div>
+
+            <div class='evo-stats'>
+              <div><span>Capabilities</span><strong>07 / 10</strong></div>
+              <div><span>Adaptation</span><strong>94%</strong></div>
+            </div>
+          </section>
+        </div>
+
+        <div class='col col--center'>
+          <section class='panel stage-panel' aria-label='Holographic projection'>
+            <div class='stage__viewport'>
+              <canvas
+                id='holoCanvas'
+                class='holo-canvas'
+                role='img'
+                aria-label='A glowing cyan holographic android face and shoulders, breathing and blinking inside a ring of light'
+              ></canvas>
+
+              <span class='stage__corner stage__corner--tl' aria-hidden='true'></span>
+              <span class='stage__corner stage__corner--tr' aria-hidden='true'></span>
+              <span class='stage__corner stage__corner--bl' aria-hidden='true'></span>
+              <span class='stage__corner stage__corner--br' aria-hidden='true'></span>
+
+              <div class='stage__top'>
+                <div class='stage__tags'>
+                  <span>Projection 01</span>
+                  <span>Field stable</span>
+                </div>
+                <div class='state-chip' id='stateChip'>
+                  <span class='state-chip__dot' aria-hidden='true'></span>
+                  <span id='stateChipText'>STANDBY</span>
+                </div>
+              </div>
+
+              <div class='stage__bottom'>
+                <div class='stage__status'>
+                  <span class='stage__eyebrow'>Current state</span>
+                  <div class='stage__state-row'>
+                    <strong id='stageState'>STANDBY</strong>
+                    <span class='stage__subline' id='stageSubline'>Awaiting your command</span>
+                  </div>
+                </div>
+                <div class='wave' id='stageWave' aria-hidden='true'>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class='panel console-panel' aria-label='Conversation'>
+            <header class='panel__head console-head'>
+              <h2>Conversation</h2>
+              <span class='engine-badge' id='engineBadge' data-mode='offline'>Offline mode</span>
+            </header>
+
+            <div class='transcript' id='transcript' aria-live='polite' aria-relevant='additions text'></div>
+
+            <form class='composer' id='composer' novalidate autocomplete='off'>
+              <button
+                class='mic-btn'
+                id='micBtn'
+                type='button'
+                aria-label='Talk to Jarvis'
+                aria-pressed='false'
+                title='Tap to talk'
+              >
+                <svg class='mic-icon' viewBox='0 0 24 24' aria-hidden='true'>
+                  <rect x='9' y='3' width='6' height='11' rx='3' />
+                  <path d='M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7' />
+                </svg>
+                <svg class='stop-icon' viewBox='0 0 24 24' aria-hidden='true'>
+                  <rect x='7' y='7' width='10' height='10' rx='1.5' />
+                </svg>
+              </button>
+              <label class='prompt-wrap' for='promptInput'>
+                <span class='sr-only'>Message</span>
+                <input
+                  class='prompt-input'
+                  id='promptInput'
+                  name='prompt'
+                  type='text'
+                  maxlength='1000'
+                  placeholder='Message Jarvis...'
+                  enterkeyhint='send'
+                  autocomplete='off'
+                  autocapitalize='sentences'
+                  spellcheck='false'
+                />
+              </label>
+              <button class='send-btn' id='sendBtn' type='submit' aria-label='Send message' title='Send'>
+                <svg viewBox='0 0 24 24' aria-hidden='true'>
+                  <path d='M4 12h15M13 6l6 6-6 6' />
+                </svg>
+              </button>
+            </form>
+
+            <p class='console-hint' id='consoleHint' role='status'>Tap the mic to talk, or type a message.</p>
+          </section>
+        </div>
+
+        <div class='col col--right'>
+          <section class='panel reactor-panel' aria-labelledby='reactorTitle'>
+            <header class='panel__head'>
+              <h2 id='reactorTitle'>Arc Reactor</h2>
+              <span class='live-tag'><i aria-hidden='true'></i>Stable</span>
+            </header>
+
+            <div class='reactor' aria-hidden='true'>
+              <div class='reactor__halo'></div>
+              <svg class='reactor__rings' viewBox='0 0 260 260'>
+                <defs>
+                  <linearGradient id='reactorStroke' x1='0' y1='0' x2='1' y2='1'>
+                    <stop offset='0' class='stop-face' />
+                    <stop offset='1' class='stop-accent' />
+                  </linearGradient>
+                </defs>
+                <circle class='ring ring--outer' cx='130' cy='130' r='123' />
+                <circle class='ring ring--ticks' cx='130' cy='130' r='115' />
+                <g class='reactor__spin reactor__spin--a'>
+                  <circle class='ring ring--a' cx='130' cy='130' r='105' />
+                </g>
+                <g class='reactor__spin reactor__spin--b'>
+                  <circle class='ring ring--b' cx='130' cy='130' r='96' />
+                </g>
+                <g class='reactor__spin reactor__spin--c'>
+                  <circle class='ring ring--c' cx='130' cy='130' r='87' />
+                </g>
+                <path class='reactor__mark' d='M130 3v10M130 247v10M3 130h10M247 130h10' />
+              </svg>
+              <div class='reactor__core'>
+                <span class='reactor__name' id='reactorName'>JARVIS</span>
+                <span class='reactor__sub'>Core online</span>
+              </div>
+            </div>
+
+            <div class='reactor__meta'>
+              <div><span>Field integrity</span><strong id='fieldValue'>98.4%</strong></div>
+              <div class='meter meter--thin'><i id='fieldBar' style='width: 98.4%'></i></div>
+            </div>
+          </section>
+
+          <section class='panel telemetry-panel' aria-labelledby='telemetryTitle'>
+            <header class='panel__head'>
+              <h2 id='telemetryTitle'>System Telemetry</h2>
+              <span class='live-tag live-tag--quiet'>Local</span>
+            </header>
+
+            <div class='clock-row'>
+              <strong class='big-time' id='bigTime'>--:--:--</strong>
+              <div class='clock-date'>
+                <span id='bigDate'>Loading date</span>
+                <span class='clock-zone'>Local time</span>
+              </div>
+            </div>
+
+            <dl class='telemetry'>
+              <div>
+                <dt>Battery</dt>
+                <dd><span class='tiny-bar'><i id='batteryBar'></i></span><span id='batteryValue'>Checking</span></dd>
+              </div>
+              <div>
+                <dt>Device</dt>
+                <dd id='deviceValue'>Checking</dd>
+              </div>
+              <div>
+                <dt>Memory class</dt>
+                <dd id='memoryValue'>Not shared</dd>
+              </div>
+              <div>
+                <dt>Threads</dt>
+                <dd id='threadsValue'>Not shared</dd>
+              </div>
+              <div>
+                <dt>JS heap</dt>
+                <dd id='heapValue'>Not shared</dd>
+              </div>
+              <div>
+                <dt>Render</dt>
+                <dd id='fpsValue'>-- fps</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class='panel quick-panel' aria-labelledby='quickTitle'>
+            <header class='panel__head'>
+              <h2 id='quickTitle'>Quick Commands</h2>
+              <span class='live-tag live-tag--quiet'>Tap to send</span>
+            </header>
+            <div class='quick-list'>
+              <button class='quick-btn' type='button' data-prompt='What can you do?'>
+                <span><span class='quick-num'>01</span>What can you do?</span>
+                <svg viewBox='0 0 24 24' aria-hidden='true'><path d='M5 12h13M13 7l5 5-5 5' /></svg>
+              </button>
+              <button class='quick-btn' type='button' data-prompt='Tell me a joke.'>
+                <span><span class='quick-num'>02</span>Tell me a joke</span>
+                <svg viewBox='0 0 24 24' aria-hidden='true'><path d='M5 12h13M13 7l5 5-5 5' /></svg>
+              </button>
+              <button class='quick-btn' type='button' data-prompt='Check my systems.'>
+                <span><span class='quick-num'>03</span>Check my systems</span>
+                <svg viewBox='0 0 24 24' aria-hidden='true'><path d='M5 12h13M13 7l5 5-5 5' /></svg>
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog class='settings' id='settingsDialog' aria-labelledby='settingsTitle'>
+      <div class='settings__inner'>
+        <header class='settings__head'>
+          <div>
+            <span class='settings__eyebrow'>Control deck</span>
+            <h2 id='settingsTitle'>Adjust hologram</h2>
+          </div>
+          <button class='icon-btn' id='closeSettings' type='button' aria-label='Close settings'>
+            <svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M18 6 6 18' /></svg>
+          </button>
+        </header>
+
+        <form class='settings__form' id='settingsForm' novalidate autocomplete='off'>
+          <section class='settings__section' aria-labelledby='appearanceHeading'>
+            <div class='section-title'>
+              <h3 id='appearanceHeading'>Appearance</h3>
+              <span>Live preview</span>
+            </div>
+
+            <div class='preset-row' id='presetRow' role='group' aria-label='Colour presets'>
+              <button class='preset' type='button' data-preset='arc' style='--p-face: #39dcff; --p-accent: #5b82ff' aria-label='Use Arc colour preset'>
+                <span class='preset__disc'></span><span>Arc</span>
+              </button>
+              <button class='preset' type='button' data-preset='ion' style='--p-face: #a78bff; --p-accent: #ff5fd2' aria-label='Use Ion colour preset'>
+                <span class='preset__disc'></span><span>Ion</span>
+              </button>
+              <button class='preset' type='button' data-preset='bio' style='--p-face: #55ffbf; --p-accent: #2aa8ff' aria-label='Use Bio colour preset'>
+                <span class='preset__disc'></span><span>Bio</span>
+              </button>
+              <button class='preset' type='button' data-preset='solar' style='--p-face: #ffc15a; --p-accent: #ff6a4a' aria-label='Use Solar colour preset'>
+                <span class='preset__disc'></span><span>Solar</span>
+              </button>
+              <button class='preset' type='button' data-preset='ultra' style='--p-face: #ff67d4; --p-accent: #7c6dff' aria-label='Use Ultra colour preset'>
+                <span class='preset__disc'></span><span>Ultra</span>
+              </button>
+            </div>
+
+            <div class='color-grid'>
+              <label class='color-field' for='faceColor'>
+                <span>Hologram</span>
+                <span class='color-field__control'>
+                  <code id='faceColorOut'>#39DCFF</code>
+                  <input id='faceColor' data-setting='faceColor' type='color' value='#39dcff' />
+                </span>
+              </label>
+              <label class='color-field' for='accentColor'>
+                <span>Accent</span>
+                <span class='color-field__control'>
+                  <code id='accentColorOut'>#5B82FF</code>
+                  <input id='accentColor' data-setting='accentColor' type='color' value='#5b82ff' />
+                </span>
+              </label>
+            </div>
+
+            <div class='field range-field'>
+              <div class='field__top'>
+                <label for='glow'>Glow strength</label>
+                <output id='glowOut' for='glow'>65</output>
+              </div>
+              <input id='glow' data-setting='glow' data-output='glowOut' data-format='int' type='range' min='0' max='100' step='1' value='65' />
+            </div>
+
+            <div class='field range-field'>
+              <div class='field__top'>
+                <label for='speed'>Animation speed</label>
+                <output id='speedOut' for='speed'>1.00x</output>
+              </div>
+              <input id='speed' data-setting='speed' data-output='speedOut' data-format='x' type='range' min='0.2' max='2' step='0.05' value='1' />
+            </div>
+
+            <div class='field range-field'>
+              <div class='field__top'>
+                <label for='holoOpacity'>Hologram opacity</label>
+                <output id='holoOpacityOut' for='holoOpacity'>94%</output>
+              </div>
+              <input id='holoOpacity' data-setting='holoOpacity' data-output='holoOpacityOut' data-format='percent01' type='range' min='0.2' max='1' step='0.01' value='0.94' />
+            </div>
+
+            <div class='field range-field'>
+              <div class='field__top'>
+                <label for='particleDensity'>Particle density</label>
+                <output id='particleDensityOut' for='particleDensity'>55%</output>
+              </div>
+              <input id='particleDensity' data-setting='particleDensity' data-output='particleDensityOut' data-format='percent' type='range' min='0' max='100' step='1' value='55' />
+            </div>
+
+            <fieldset class='field segmented-field'>
+              <legend>Background effect</legend>
+              <div class='segmented'>
+                <label class='segment'>
+                  <input type='radio' name='background' value='grid' data-setting='background' checked />
+                  <span>Grid</span>
+                </label>
+                <label class='segment'>
+                  <input type='radio' name='background' value='stars' data-setting='background' />
+                  <span>Stars</span>
+                </label>
+                <label class='segment'>
+                  <input type='radio' name='background' value='matrix' data-setting='background' />
+                  <span>Matrix rain</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class='toggle-grid'>
+              <label class='toggle' for='scanlines'>
+                <input id='scanlines' data-setting='scanlines' type='checkbox' checked />
+                <span class='toggle__track' aria-hidden='true'></span>
+                <span class='toggle__text'>HUD scanlines</span>
+              </label>
+              <label class='toggle' for='soundEffects'>
+                <input id='soundEffects' data-setting='soundEffects' type='checkbox' checked />
+                <span class='toggle__track' aria-hidden='true'></span>
+                <span class='toggle__text'>Interface sounds</span>
+              </label>
+            </div>
+          </section>
+
+          <section class='settings__section' aria-labelledby='identityHeading'>
+            <div class='section-title'>
+              <h3 id='identityHeading'>Identity</h3>
+              <span>Name and greeting</span>
+            </div>
+
+            <div class='field'>
+              <label for='assistantName'>Assistant name</label>
+              <input id='assistantName' data-setting='assistantName' type='text' maxlength='16' value='JARVIS' placeholder='JARVIS' />
+            </div>
+
+            <div class='field'>
+              <label for='greeting'>Greeting text</label>
+              <textarea id='greeting' data-setting='greeting' rows='2' maxlength='160' placeholder='Greeting shown at the start'>{timeOfDay}, Dale. All systems are online. What can I do for you?</textarea>
+              <p class='field-note'>Use <code>{timeOfDay}</code> for morning, afternoon, or evening, and <code>{name}</code> for the assistant name. Leave blank to hide the greeting.</p>
+            </div>
+          </section>
+
+          <section class='settings__section' aria-labelledby='voiceHeading'>
+            <div class='section-title'>
+              <h3 id='voiceHeading'>Voice</h3>
+              <span>Input and output</span>
+            </div>
+
+            <label class='toggle toggle--row' for='voiceEnabled'>
+              <input id='voiceEnabled' data-setting='voiceEnabled' type='checkbox' checked />
+              <span class='toggle__track' aria-hidden='true'></span>
+              <span class='toggle__text'><strong>Speak replies</strong><small>Use a browser voice to read answers aloud.</small></span>
+            </label>
+
+            <div class='field'>
+              <label for='voiceSelect'>Reply voice</label>
+              <div class='voice-row'>
+                <select id='voiceSelect' data-setting='voiceURI'>
+                  <option value=''>Auto (browser default)</option>
+                </select>
+                <button class='btn-small' id='refreshVoices' type='button'>Refresh</button>
+              </div>
+              <p class='field-note'>The list comes from your device. Some phones share only one voice, or none.</p>
+            </div>
+
+            <div class='field'>
+              <label for='language'>Listening language</label>
+              <select id='language' data-setting='language'>
+                <option value='en-US'>English (US)</option>
+                <option value='en-GB'>English (UK)</option>
+                <option value='en-AU'>English (Australia)</option>
+                <option value='en-IN'>English (India)</option>
+                <option value='en-CA'>English (Canada)</option>
+              </select>
+            </div>
+
+            <div class='field-grid'>
+              <div class='field range-field'>
+                <div class='field__top'>
+                  <label for='rate'>Voice rate</label>
+                  <output id='rateOut' for='rate'>1.00x</output>
+                </div>
+                <input id='rate' data-setting='rate' data-output='rateOut' data-format='x' type='range' min='0.6' max='1.6' step='0.05' value='1' />
+              </div>
+              <div class='field range-field'>
+                <div class='field__top'>
+                  <label for='pitch'>Voice pitch</label>
+                  <output id='pitchOut' for='pitch'>0.95</output>
+                </div>
+                <input id='pitch' data-setting='pitch' data-output='pitchOut' data-format='decimal' type='range' min='0.6' max='1.5' step='0.05' value='0.95' />
+              </div>
+            </div>
+
+            <button class='btn-secondary' id='testVoice' type='button'>Test voice</button>
+            <p class='inline-status' id='voiceTestResult' role='status'></p>
+          </section>
+
+          <section class='settings__section' aria-labelledby='intelligenceHeading'>
+            <div class='section-title'>
+              <h3 id='intelligenceHeading'>Intelligence</h3>
+              <span>Your key stays here</span>
+            </div>
+
+            <div class='engine-card' id='engineCard'>
+              <span class='engine-card__dot' aria-hidden='true'></span>
+              <div>
+                <strong id='engineCardTitle'>Offline fallback ready</strong>
+                <p id='engineCardCopy'>Add a free Gemini key for open-ended answers.</p>
+              </div>
+            </div>
+
+            <div class='field'>
+              <label for='apiKey'>Gemini API key</label>
+              <div class='key-wrap'>
+                <input id='apiKey' data-setting='apiKey' type='password' inputmode='text' placeholder='Paste your key here' autocomplete='off' spellcheck='false' />
+                <button class='icon-btn icon-btn--in-field' id='toggleKey' type='button' aria-label='Show API key' aria-pressed='false'>
+                  <svg viewBox='0 0 24 24' aria-hidden='true'>
+                    <path d='M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z' />
+                    <circle cx='12' cy='12' r='2.7' />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class='field'>
+              <label for='model'>Gemini model</label>
+              <input id='model' data-setting='model' type='text' maxlength='80' value='gemini-3.8-flash' spellcheck='false' autocapitalize='off' />
+              <p class='field-note'>Default: <code>gemini-3.8-flash</code>, a current free-tier model from Google's docs. You can change it.</p>
+            </div>
+
+            <div class='key-actions'>
+              <button class='btn-secondary' id='testKey' type='button'>Test connection</button>
+              <a class='btn-link' href='https://aistudio.google.com/apikey' target='_blank' rel='noopener noreferrer'>Get a free key</a>
+            </div>
+            <p class='inline-status' id='testResult' role='status'></p>
+            <p class='field-note field-note--privacy'>
+              Saved only in this browser's local storage, never in the code. When you chat, the key goes straight to Google. Leave it blank to use offline replies.
+            </p>
+          </section>
+        </form>
+
+        <footer class='settings__footer'>
+          <span id='saveState' role='status'>Changes save automatically</span>
+          <div class='settings__footer-actions'>
+            <button class='btn-text' id='resetSettings' type='button' title='Keeps your API key'>Reset defaults</button>
+            <button class='btn-primary' id='doneSettings' type='button'>Done</button>
+          </div>
+        </footer>
+      </div>
+    </dialog>
+
+    <noscript>This holographic interface needs JavaScript to render the face and handle voice chat.</noscript>
+    <script type='module' src='/src/main.js'></script>
+  </body>
+</html>
